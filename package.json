@@ -1,0 +1,17 @@
+{
+  "name": "spice-garden-restaurant-system",
+  "version": "1.0.0",
+  "description": "Restaurant Order Management System - Web Technologies semester project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "author": "Zahid Hussain",
+  "license": "ISC"
+}

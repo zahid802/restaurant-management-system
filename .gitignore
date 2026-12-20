@@ -1,0 +1,5 @@
+node_modules/
+spicegarden.db
+.vercel/
+*.log
+.DS_Store
