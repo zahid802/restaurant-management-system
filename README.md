@@ -6,6 +6,14 @@ menu and track their orders, and a staff panel manages all the orders.
 
 Made by **Zahid Hussain**
 
+## Live demo
+
+The project is deployed on Vercel:
+
+```
+https://restaurant-management-system-zahid802.vercel.app
+```
+
 ## What it can do
 
 - Customers **register** (name, email, cell, password) and every account

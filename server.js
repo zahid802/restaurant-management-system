@@ -34,6 +34,7 @@ const ADMIN_PASSWORD = "spice123";
    the /tmp folder is writable so the database lives there.
 ------------------------------------------------------------------ */
 const fs = require("fs");
+const os = require("os");
 
 const DB_PATH = process.env.DATA_DIR
   ? path.join(process.env.DATA_DIR, "spicegarden.db")
@@ -140,6 +141,49 @@ const nowStamp = () => new Date().toISOString();
 ------------------------------------------------------------------ */
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+
+/* ------------------------------------------------------------------
+   Photo fallback (used on the deployed site)
+   The photo files are not stored in the repository, they are fetched
+   from the saved links. If a photo is missing on the server, this
+   route downloads it once, caches it and serves it.
+   (Locally this never fires, because express.static already finds
+   the photos in public/images.)
+------------------------------------------------------------------ */
+const photoLinks = require("./tools/food-photos.json");
+const photoCache = path.join(os.tmpdir(), "spicegarden-photos");
+fs.mkdirSync(photoCache, { recursive: true });
+
+app.get("/images/:name", async (req, res) => {
+  const name = String(req.params.name);
+  if (!/^[a-z]+\.jpg$/i.test(name)) return res.status(404).end();
+
+  const base = name.replace(/\.jpg$/i, "");
+  const link = photoLinks[base];
+  if (!link) return res.status(404).end();
+
+  // 1) cached from an earlier request?
+  const cached = path.join(photoCache, name);
+  if (fs.existsSync(cached)) return res.sendFile(cached);
+
+  // 2) present in the bundled public folder? copy it to the cache
+  const bundled = path.join(__dirname, "public", "images", name);
+  if (fs.existsSync(bundled)) {
+    fs.copyFileSync(bundled, cached);
+    return res.sendFile(bundled);
+  }
+
+  // 3) download it once from the saved link
+  try {
+    const resp = await fetch(link);
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const buf = Buffer.from(await resp.arrayBuffer());
+    fs.writeFileSync(cached, buf);
+    res.type("jpg").send(buf);
+  } catch (err) {
+    res.status(404).end();
+  }
+});
 
 // check the admin password sent in the "x-admin-key" header
 function adminAuth(req, res, next) {
