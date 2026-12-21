@@ -1,4 +1,6 @@
 {
-  "outputDirectory": "public",
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/server" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "server.js": { "includeFiles": "public/**" }
+  }
 }
