@@ -4,7 +4,9 @@
   "description": "Restaurant Order Management System - Web Technologies semester project",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "postinstall": "node tools/fetch-photos.js || true",
+    "vercel-build": "node tools/fetch-photos.js || true"
   },
   "engines": {
     "node": ">=22.13"
